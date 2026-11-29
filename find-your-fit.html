@@ -961,6 +961,68 @@
       line-height: 1.5;
       margin: 0 0 16px;
     }
+
+    /* Long questions: keep the Next / Submit button pinned to the bottom of the screen
+       while the options scroll behind it, and tighten spacing on shorter screens. */
+    .screen { overscroll-behavior: contain; }
+    .q-inner { flex: 1 0 auto; }
+    #screen-question .q-actions,
+    #screen-contact .q-actions {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding: 28px 0 4px;
+      background: linear-gradient(to top, var(--bg) 70%, rgba(7, 5, 8, 0));
+    }
+    .quiz-error { flex: 0 0 100%; text-align: center; margin: 0 0 14px; }
+    @media (max-height: 860px) {
+      .q-inner { gap: 28px; }
+      .q-helper, .quiz-contact-helper { margin-top: -14px; }
+      .q-option { padding: 15px 0; }
+      .quiz-field { margin-bottom: 16px; }
+    }
+
+    /* Down-arrow that appears while there is more to scroll to */
+    .scroll-hint {
+      position: absolute;
+      right: 0;
+      top: -22px;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 1px solid var(--ink-30);
+      background: rgba(7, 5, 8, 0.92);
+      color: var(--ink);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 0.25s, transform 0.25s, border-color 0.2s;
+    }
+    .scroll-hint.is-visible { opacity: 1; pointer-events: auto; transform: none; }
+    .scroll-hint:hover { border-color: var(--ink); }
+    .scroll-hint svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .scroll-hint.is-visible svg { animation: hintBob 1.6s ease-in-out infinite; }
+    }
+    @keyframes hintBob {
+      0%, 100% { transform: translateY(-1px); }
+      50%      { transform: translateY(2px); }
+    }
   </style>
 </head>
 <body>
@@ -1040,7 +1102,7 @@
     </div>
 
     <!-- ─── INTRO SCREEN ─── -->
-    <section class="screen is-active" id="screen-intro">
+    <section class="screen is-active" id="screen-intro" data-lenis-prevent>
       <div class="intro-inner">
         <div class="intro-title-wrap">
           <h1 class="intro-title">
@@ -1067,13 +1129,16 @@
     </section>
 
     <!-- ─── QUESTION SCREEN ─── (one screen, populated by JS) -->
-    <section class="screen" id="screen-question">
+    <section class="screen" id="screen-question" data-lenis-prevent>
       <div class="q-inner">
         <h2 class="q-title" id="qTitle"></h2>
         <p class="q-helper" id="qHelper" style="display: none;"></p>
         <div class="q-options" id="qOptions"></div>
         <div class="q-actions">
-          <button class="btn btn-primary" id="nextBtn" type="button" aria-disabled="true">
+          <button class="scroll-hint" type="button" tabindex="-1" aria-label="Scroll down for more">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6L8 10L12 6"/></svg>
+            </button>
+            <button class="btn btn-primary" id="nextBtn" type="button" aria-disabled="true">
             <span id="nextLabel">Next</span>
             <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11L11 5"/><path d="M7 5H11V9"/></svg>
           </button>
@@ -1082,7 +1147,7 @@
     </section>
 
     <!-- ─── CONTACT SCREEN ─── (shown after the last question) -->
-    <section class="screen" id="screen-contact">
+    <section class="screen" id="screen-contact" data-lenis-prevent>
       <div class="q-inner">
         <h2 class="q-title">Where should we send your starting point?</h2>
         <p class="q-helper quiz-contact-helper">Name, email and company are required. Everything else is optional.</p>
@@ -1109,8 +1174,11 @@
           </div>
           <!-- Honeypot: hidden from people, bots tend to fill it in -->
           <input class="quiz-hp" type="text" name="hp_website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <p class="quiz-error" id="quizError" role="alert" hidden></p>
           <div class="q-actions">
+            <button class="scroll-hint" type="button" tabindex="-1" aria-label="Scroll down for more">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6L8 10L12 6"/></svg>
+            </button>
+            <p class="quiz-error" id="quizError" role="alert" hidden></p>
             <button class="btn btn-primary" id="submitBtn" type="submit">
               <span>See my starting point</span>
               <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11L11 5"/><path d="M7 5H11V9"/></svg>
@@ -1121,7 +1189,7 @@
     </section>
 
     <!-- ─── RESULT SCREEN ─── (one screen, populated by JS) -->
-    <section class="screen" id="screen-result">
+    <section class="screen" id="screen-result" data-lenis-prevent>
       <div class="result-inner">
         <div class="result-head">
           <h2 class="result-title">

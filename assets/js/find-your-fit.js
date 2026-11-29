@@ -204,6 +204,33 @@
           e.preventDefault();
           this.submitContact();
         });
+
+        // Down-arrow hint: shown only while the screen has more to scroll to
+        document.querySelectorAll('.screen').forEach(s => {
+          s.addEventListener('scroll', () => this.updateScrollHint(), { passive: true });
+        });
+        window.addEventListener('resize', () => this.updateScrollHint());
+        document.querySelectorAll('.scroll-hint').forEach(h => {
+          h.addEventListener('click', () => {
+            const s = h.closest('.screen');
+            s.scrollBy({ top: s.clientHeight * 0.6, behavior: 'smooth' });
+          });
+        });
+      },
+
+      updateScrollHint() {
+        const active = document.querySelector('.screen.is-active');
+        document.querySelectorAll('.scroll-hint').forEach(h => {
+          const s = h.closest('.screen');
+          const hasMore = s === active && (s.scrollHeight - s.scrollTop - s.clientHeight) > 12;
+          h.classList.toggle('is-visible', hasMore);
+        });
+      },
+
+      // Check straight away, then again once fonts and the screen animation have settled
+      refreshScrollHint() {
+        this.updateScrollHint();
+        setTimeout(() => this.updateScrollHint(), 700);
       },
 
       // The questions asked for the answers given so far
@@ -278,6 +305,8 @@
         this.updateNextBtn();
 
         this.showScreen('screen-question');
+        document.getElementById('screen-question').scrollTop = 0;
+        this.refreshScrollHint();
         lenis.scrollTo(0, { duration: 0.6 });
       },
 
@@ -353,6 +382,8 @@
         this.updateProgress(100);
         this.updateTopbar(true, 'Almost there');
         this.showScreen('screen-contact');
+        document.getElementById('screen-contact').scrollTop = 0;
+        this.refreshScrollHint();
         lenis.scrollTo(0, { duration: 0.6 });
       },
 
